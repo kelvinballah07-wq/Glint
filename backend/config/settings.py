@@ -20,6 +20,10 @@ class Config:
     DB_USER = os.getenv("DB_USER", "root")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_NAME = os.getenv("DB_NAME", "glint")
+    # TiDB Cloud (and most hosted MySQL) only accepts encrypted connections: set DB_SSL=true.
+    # DB_SSL_CA is optional; the system certificate store is used when it's empty (right for TiDB Cloud on Render).
+    DB_SSL = os.getenv("DB_SSL", "").lower() in ("1", "true", "yes")
+    DB_SSL_CA = os.getenv("DB_SSL_CA", "")
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
     # Comma-separated. Wildcards allowed for Vercel's per-deployment URLs, e.g.
     #   CORS_ORIGINS=https://glint-bishop5.vercel.app,https://glint-*-bishop5.vercel.app

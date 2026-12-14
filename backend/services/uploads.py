@@ -1,6 +1,7 @@
-import os, uuid
+import io, os, uuid
 from flask import current_app
 from PIL import Image, ImageOps
+from . import storage
 
 IMG_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MB = 1024 * 1024
@@ -27,8 +28,9 @@ def _save_image(file, folder, max_px, max_mb):
         raise ValueError("That file is not a valid image.")
     img.thumbnail((max_px, max_px))
     name = f"{uuid.uuid4().hex}.jpg"
-    img.save(os.path.join(_folder(folder), name), "JPEG", quality=86)
-    return f"/uploads/{folder}/{name}"
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=86)
+    return storage.store(buf.getvalue(), folder, name, "image/jpeg")
 
 def save_avatar(file):
     return _save_image(file, "avatars", 512, 5)
@@ -44,18 +46,11 @@ def save_media(file, folder, max_video_mb=50):
         if head[4:8] != b"ftyp":
             raise ValueError("That file is not a valid MP4 video.")
         name = f"{uuid.uuid4().hex}.mp4"
-        file.save(os.path.join(_folder(folder), name))
-        return f"/uploads/{folder}/{name}", "video"
+        return storage.store(file.stream.read(), folder, name, "video/mp4"), "video"
     raise ValueError("Only JPEG, PNG, WEBP and MP4 files are allowed.")
 
 def remove_file(url):
-    """Best-effort delete of a file we stored. Refuses anything outside the uploads folder."""
-    if not url or not url.startswith("/uploads/"): return
-    root = os.path.realpath(current_app.config["UPLOAD_DIR"])
-    path = os.path.realpath(os.path.join(root, url[len("/uploads/"):]))
-    if path.startswith(root + os.sep) and os.path.isfile(path):
-        try: os.remove(path)
-        except OSError: pass
+    storage.remove(url)
 
 def save_chat_image(file):
     if file.mimetype not in IMG_TYPES: raise ValueError("Chat photos must be JPEG, PNG or WEBP.")

@@ -24,6 +24,7 @@ export default function Settings() {
         {tab === 'notifications' && <NotificationSettings />}
         {tab === 'appearance' && <section className={card}><h2 className="font-semibold">Theme</h2><p className="mb-3 mt-1 text-sm text-ink-soft dark:text-white/60">Choose how Glint looks. System follows your device.</p><ThemePicker /></section>}
       </div>
+      <p className="mt-8 text-center text-xs text-ink-soft dark:text-white/40">Glint · build {__BUILD_TIME__}</p>
     </div>
   )
 }

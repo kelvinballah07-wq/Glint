@@ -76,4 +76,6 @@ app = create_app()
 
 if __name__ == "__main__":
     print(f"Serving uploaded media from: {app.config['UPLOAD_DIR']}")
-    socketio.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=True, allow_unsafe_werkzeug=True)
+    # Debug mode (auto-reload + interactive debugger) is for your own computer only: set FLASK_DEBUG=1 in backend/.env.
+    # Never enable it on a public server.
+    socketio.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=os.getenv("FLASK_DEBUG") == "1", allow_unsafe_werkzeug=True)
