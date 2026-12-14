@@ -7,6 +7,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from sockets.core import socketio
+from services.storage import StorageError
 
 from config.settings import Config
 from config.db import close_db
@@ -24,7 +25,7 @@ def create_app():
     app = Flask(__name__)
     app.json = JSONProvider(app)
     app.config.from_object(Config)
-    CORS(app, origins=Config.CORS_ORIGINS, supports_credentials=False)
+    CORS(app, origins=Config.CORS_RULES, supports_credentials=False)
     limiter.init_app(app)
     socketio.init_app(app)
     app.teardown_appcontext(close_db)
@@ -61,6 +62,10 @@ def create_app():
     def too_big(_): return jsonify(error="File is too large."), 413
     @app.errorhandler(429)
     def slow(_): return jsonify(error="Too many requests. Wait a moment and try again."), 429
+    @app.errorhandler(StorageError)
+    def storage_down(e):
+        app.logger.error("Storage error: %s", e)
+        return jsonify(error="We couldn't save your upload. Please try again in a moment."), 502
     @app.errorhandler(Exception)
     def boom(e):
         app.logger.exception(e)

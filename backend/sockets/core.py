@@ -4,9 +4,9 @@ from flask import request
 from flask_socketio import SocketIO, join_room
 
 from config.db import execute, query
-from config.settings import Config
+from config.settings import Config, origin_allowed
 
-socketio = SocketIO(cors_allowed_origins=Config.CORS_ORIGINS, async_mode="threading")
+socketio = SocketIO(cors_allowed_origins=origin_allowed, async_mode="threading")
 
 # Presence lives in memory, so run ONE backend process (see README). user_id -> {sid}
 _lock = threading.Lock()
